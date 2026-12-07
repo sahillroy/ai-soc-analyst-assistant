@@ -4,9 +4,12 @@ import os
 # ── Engine ────────────────────────────────────────────────────────────────────
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///soc.db")
 
-# Render gives postgres:// but SQLAlchemy 1.4+ needs postgresql://
+# Render gives postgres:// and SQLAlchemy 2.1+ defaults postgresql:// to psycopg3,
+# while requirements.txt installs psycopg2-binary.
 if DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg2://", 1)
+elif DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
 
 engine = create_engine(
     DATABASE_URL,
